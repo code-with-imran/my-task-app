@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterOutlet } from '@angular/router';
 import { DynamicTableComponent } from "./dynamic-table/dynamic-table.component";
 import { UserTableComponent } from "./user-table/user-table.component";
+import { ProductTableComponent } from "./product-table/product-table.component";
 
 export interface TableRow {
   id: number;
@@ -20,7 +21,7 @@ export interface DropdownOption {
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, CommonModule, FormsModule, DynamicTableComponent, UserTableComponent],
+  imports: [RouterOutlet, CommonModule, FormsModule, DynamicTableComponent, UserTableComponent, ProductTableComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
