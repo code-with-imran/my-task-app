@@ -1,0 +1,141 @@
+ <div class="container">
+      <h1>User Records Management</h1>
+      
+      <!-- Action Bar -->
+      <div class="action-bar">
+        <button class="btn btn-primary" (click)="saveChanges()" [disabled]="!hasSelectedRows()">
+          Save Changes ({{ selectedRowsCount() }} selected)
+        </button>
+        <button class="btn btn-secondary" (click)="clearAllSelections()">
+          Clear All Selections
+        </button>
+        <button class="btn btn-info" (click)="showDataPreview = !showDataPreview">
+          {{ showDataPreview ? 'Hide' : 'Show' }} Data Preview
+        </button>
+      </div>
+
+      <!-- Data Preview -->
+      <div *ngIf="showDataPreview" class="data-preview">
+        <h3>Current Dynamic Data</h3>
+        <pre>{{ getDynamicDataPreview() }}</pre>
+      </div>
+
+      <!-- Main Table -->
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Select</th>
+              <th>Record ID</th>
+              <th>User ID</th>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let record of tableRecords(); trackBy: trackByRecordId">
+              <!-- Main Row -->
+              <tr [class.selected-row]="record.selected" [class.has-type]="record.type">
+                <td>
+                  <input 
+                    type="checkbox" 
+                    [checked]="record.selected"
+                    (change)="toggleRecordSelection(record.id)">
+                </td>
+                <td>{{ record.id }}</td>
+                <td>
+                  <span class="user-id-badge">{{ record.userId }}</span>
+                </td>
+                <td>{{ record.name }}</td>
+                <td>
+                  <select 
+                    [(ngModel)]="record.type" 
+                    (ngModelChange)="onTypeChange(record)"
+                    class="type-dropdown">
+                    <option value="">Select Type</option>
+                    <option value="business">Business</option>
+                    <option value="merchant">Merchant</option>
+                  </select>
+                </td>
+                <td>
+                  <button 
+                    class="btn-small btn-outline" 
+                    (click)="duplicateRecord(record)">
+                    Duplicate
+                  </button>
+                </td>
+              </tr>
+              
+              <!-- Dynamic Fields Row -->
+              <tr *ngIf="record.selected && record.type" class="dynamic-row">
+                <td colspan="6">
+                  <div class="dynamic-fields-container">
+                    <h4>{{ record.type | titlecase }} Details for {{ record.name }}</h4>
+                    <p class="info-text">
+                      <i class="icon-info">ℹ️</i>
+                      All records with User ID "{{ record.userId }}" will share this data
+                    </p>
+                    
+                    <div class="dynamic-fields-grid">
+                      <div 
+                        *ngFor="let field of getDynamicFieldsForType(record.type)" 
+                        class="field-group">
+                        <label [for]="getFieldId(record.userId, record.type, field.key)">
+                          {{ field.label }}
+                          <span *ngIf="field.required" class="required">*</span>
+                        </label>
+                        <input
+                          [id]="getFieldId(record.userId, record.type, field.key)"
+                          [type]="field.type"
+                          [placeholder]="field.placeholder"
+                          [ngModel]="getDynamicValue(record.userId, record.type, field.key)"
+                          (ngModelChange)="updateDynamicValue(record.userId, record.type, field.key, $event)"
+                          class="dynamic-input"
+                          [class.required-field]="field.required">
+                      </div>
+                    </div>
+                    
+                    <!-- Related Records Info -->
+                    <div *ngIf="getRelatedRecords(record.userId).length > 1" class="related-records">
+                      <p><strong>Related Records:</strong></p>
+                      <div class="related-list">
+                        <span 
+                          *ngFor="let related of getRelatedRecords(record.userId)" 
+                          class="related-tag"
+                          [class.current]="related.id === record.id">
+                          {{ related.name }} ({{ related.type || 'No Type' }})
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Summary Section -->
+      <div class="summary-section" *ngIf="hasSelectedRows()">
+        <h3>Selection Summary</h3>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <h4>Selected Records</h4>
+            <p>{{ selectedRowsCount() }} records selected</p>
+          </div>
+          <div class="summary-card">
+            <h4>Unique Users</h4>
+            <p>{{ getUniqueSelectedUserIds().length }} users</p>
+          </div>
+          <div class="summary-card">
+            <h4>Business Types</h4>
+            <p>{{ getSelectedByType('business').length }} business records</p>
+          </div>
+          <div class="summary-card">
+            <h4>Merchant Types</h4>
+            <p>{{ getSelectedByType('merchant').length }} merchant records</p>
+          </div>
+        </div>
+      </div>
+    </div>

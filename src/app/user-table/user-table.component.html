@@ -1,0 +1,126 @@
+ <div class="container">
+      <h1>User Records Management</h1>
+      <p class="subtitle">Managing multiple records for User ID: {{ userId }}</p>
+      
+      <!-- Action Buttons -->
+      <div class="action-bar">
+        <button class="btn btn-primary" (click)="addNewRecord()">
+          Add New Record
+        </button>
+        <button class="btn btn-secondary" (click)="clearAllSelections()">
+          Clear Selections
+        </button>
+        <button class="btn btn-info" (click)="showSummary = !showSummary">
+          {{ showSummary ? 'Hide' : 'Show' }} Summary
+        </button>
+      </div>
+
+      <!-- Summary Panel -->
+      <div *ngIf="showSummary" class="summary-panel">
+        <h3>Synchronized Data Summary</h3>
+        <p><strong>Selected Type:</strong> {{ sharedData().selectedType || 'None selected' }}</p>
+        <p><strong>Dynamic Field Value:</strong> {{ sharedData().dynamicFieldValue || 'Empty' }}</p>
+        <p><strong>Selected Records:</strong> {{ selectedRows().length }} of {{ tableRows().length }}</p>
+      </div>
+      
+      <!-- Table Container -->
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>
+                <input 
+                  type="checkbox" 
+                  [checked]="isAllSelected()"
+                  [indeterminate]="isIndeterminate()"
+                  (change)="toggleAllSelection($event)">
+              </th>
+              <th>Name</th>
+              <th>Type</th>
+              <th *ngIf="showDynamicColumn()">{{ getDynamicColumnTitle() }}</th>
+              <th>Record Info</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of tableRows(); trackBy: trackByFn" 
+                [class.selected-row]="row.selected">
+              <!-- Checkbox Column -->
+              <td>
+                <input 
+                  type="checkbox" 
+                  [checked]="row.selected"
+                  (change)="toggleRowSelection(row.id)">
+              </td>
+              
+              <!-- Name Column -->
+              <td>
+                <input 
+                  type="text" 
+                  [(ngModel)]="row.name"
+                  class="name-input"
+                  placeholder="Enter name">
+              </td>
+              
+              <!-- Type Dropdown Column -->
+              <td>
+                <select 
+                  [ngModel]="sharedData().selectedType"
+                  (ngModelChange)="updateSharedType($event)"
+                  class="type-dropdown">
+                  <option value="">Select Type</option>
+                  <option value="business">Business</option>
+                  <option value="merchant">Merchant</option>
+                </select>
+              </td>
+              
+              <!-- Dynamic Column (appears when type is selected) -->
+              <td *ngIf="showDynamicColumn()">
+                <input 
+                  type="text" 
+                  [ngModel]="sharedData().dynamicFieldValue"
+                  (ngModelChange)="updateDynamicField($event)"
+                  [placeholder]="getDynamicFieldPlaceholder()"
+                  class="dynamic-input">
+              </td>
+              
+              <!-- Record-specific Info Column -->
+              <td>
+                <input 
+                  type="text" 
+                  [(ngModel)]="row.recordType"
+                  class="record-input"
+                  placeholder="Record details">
+              </td>
+              
+              <!-- Actions Column -->
+              <td>
+                <button 
+                  class="btn btn-sm btn-danger" 
+                  (click)="deleteRecord(row.id)"
+                  [disabled]="tableRows().length <= 1">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Selected Records Details -->
+      <div *ngIf="selectedRows().length > 0" class="selected-details">
+        <h3>Selected Records ({{ selectedRows().length }})</h3>
+        <div class="selected-list">
+          <div *ngFor="let row of selectedRows()" class="selected-item">
+            <strong>{{ row.name || 'Unnamed' }}</strong>
+            <span class="record-info">{{ row.recordType || 'No details' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Debug Information -->
+      <div class="debug-panel">
+        <h4>Debug Information</h4>
+        <pre>{{ getDebugInfo() }}</pre>
+      </div>
+    </div>
