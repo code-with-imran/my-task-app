@@ -1,0 +1,156 @@
+ <div class="container">
+      <h2>Vendor Management Table</h2>
+      
+      <div class="table-container">
+        <table class="vendor-table">
+          <thead>
+            <tr>
+              <th>Select</th>
+              <th>Form Type</th>
+              <th>Vendor Name</th>
+              <th>Entity Type</th>
+              <th>Description</th>
+              <th>DOB</th>
+              <th>Recipient TIN</th>
+              <th>Address Line 1</th>
+              <th>Address Line 2</th>
+              <th>City</th>
+              <th>Zipcode</th>
+              <th>Country</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let form of formsData(); trackBy: trackByFn" 
+                [class.selected-row]="form.selected">
+              
+              <!-- Checkbox -->
+              <td>
+                <input 
+                  type="checkbox" 
+                  [(ngModel)]="form.selected"
+                  (change)="onSelectionChange(form.userId, form.formType, form.selected)">
+              </td>
+              
+              <!-- Form Type -->
+              <td class="form-type">
+                <span [class]="'form-badge ' + (form.formType === 'MICS' ? 'mics' : 'mifs')">
+                  {{ form.formType }}
+                </span>
+              </td>
+              
+              <!-- Vendor Name -->
+              <td>
+                <input 
+                  type="text" 
+                  [(ngModel)]="form.data.vendorName"
+                  (ngModelChange)="onVendorNameChange(form.userId, $event)"
+                  class="table-input">
+              </td>
+              
+              <!-- Entity Type Dropdown -->
+              <td>
+                <select 
+                  [(ngModel)]="form.data.entityType"
+                  (ngModelChange)="onEntityTypeChange(form.userId, $event)"
+                  class="table-select">
+                  <option value="">Select Type</option>
+                  <option value="Business">Business</option>
+                  <option value="Individual">Individual</option>
+                </select>
+              </td>
+              
+              <!-- Dynamic Fields (Description, DOB, Recipient TIN) -->
+              <td>
+                <input 
+                  *ngIf="form.data.entityType" 
+                  type="text" 
+                  [(ngModel)]="form.data.description"
+                  (ngModelChange)="onDescriptionChange(form.userId, $event)"
+                  placeholder="Description"
+                  class="table-input">
+                <span *ngIf="!form.data.entityType" class="placeholder-text">
+                  Select entity type first
+                </span>
+              </td>
+              
+              <td>
+                <input 
+                  *ngIf="form.data.entityType" 
+                  type="date" 
+                  [(ngModel)]="form.data.dob"
+                  (ngModelChange)="onDobChange(form.userId, $event)"
+                  class="table-input">
+                <span *ngIf="!form.data.entityType" class="placeholder-text">
+                  Select entity type first
+                </span>
+              </td>
+              
+              <td>
+                <input 
+                  *ngIf="form.data.entityType" 
+                  type="text" 
+                  [(ngModel)]="form.data.recipientTin"
+                  (ngModelChange)="onRecipientTinChange(form.userId, $event)"
+                  placeholder="Recipient TIN"
+                  class="table-input">
+                <span *ngIf="!form.data.entityType" class="placeholder-text">
+                  Select entity type first
+                </span>
+              </td>
+              
+              <!-- Static Fields -->
+              <td>
+                <input 
+                  type="text" 
+                  [(ngModel)]="form.data.addressLine1"
+                  (ngModelChange)="onAddressLine1Change(form.userId, $event)"
+                  placeholder="Address Line 1"
+                  class="table-input">
+              </td>
+              
+              <td>
+                <input 
+                  type="text" 
+                  [(ngModel)]="form.data.addressLine2"
+                  (ngModelChange)="onAddressLine2Change(form.userId, $event)"
+                  placeholder="Address Line 2"
+                  class="table-input">
+              </td>
+              
+              <td>
+                <input 
+                  type="text" 
+                  [(ngModel)]="form.data.city"
+                  (ngModelChange)="onCityChange(form.userId, $event)"
+                  placeholder="City"
+                  class="table-input">
+              </td>
+              
+              <td>
+                <input 
+                  type="text" 
+                  [(ngModel)]="form.data.zipcode"
+                  (ngModelChange)="onZipcodeChange(form.userId, $event)"
+                  placeholder="Zipcode"
+                  class="table-input">
+              </td>
+              
+              <td>
+                <input 
+                  type="text" 
+                  [(ngModel)]="form.data.country"
+                  (ngModelChange)="onCountryChange(form.userId, $event)"
+                  placeholder="Country"
+                  class="table-input">
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- Debug Section (Optional) -->
+      <div class="debug-section">
+        <h3>Current Data State:</h3>
+        <pre>{{ getDebugData() | json }}</pre>
+      </div>
+    </div>
